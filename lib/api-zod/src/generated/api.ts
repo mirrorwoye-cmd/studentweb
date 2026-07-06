@@ -140,6 +140,9 @@ export const ListCourseUploadsResponseItem = zod.object({
   "caScore": zod.number(),
   "examScore": zod.number(),
   "attendance": zod.number(),
+  "creditUnits": zod.number(),
+  "grade": zod.string(),
+  "gradePoint": zod.number(),
   "riskLabel": zod.string(),
   "createdAt": zod.coerce.date()
 })
@@ -155,7 +158,8 @@ export const CreateCourseUploadBody = zod.object({
   "courseTitle": zod.string(),
   "caScore": zod.number(),
   "examScore": zod.number(),
-  "attendance": zod.number()
+  "attendance": zod.number(),
+  "creditUnits": zod.number().optional()
 })
 
 export const CreateCourseUploadResponse = zod.object({
@@ -168,6 +172,9 @@ export const CreateCourseUploadResponse = zod.object({
   "caScore": zod.number(),
   "examScore": zod.number(),
   "attendance": zod.number(),
+  "creditUnits": zod.number(),
+  "grade": zod.string(),
+  "gradePoint": zod.number(),
   "riskLabel": zod.string(),
   "createdAt": zod.coerce.date()
 })
@@ -213,6 +220,9 @@ export const GetStudentCoursesResponseItem = zod.object({
   "caScore": zod.number(),
   "examScore": zod.number(),
   "attendance": zod.number(),
+  "creditUnits": zod.number(),
+  "grade": zod.string(),
+  "gradePoint": zod.number(),
   "riskLabel": zod.string(),
   "createdAt": zod.coerce.date()
 })
@@ -228,7 +238,9 @@ export const GetStudentRiskResponse = zod.object({
   "flags": zod.array(zod.string()),
   "avgAttendance": zod.number(),
   "avgCaScore": zod.number(),
-  "totalCourses": zod.number()
+  "totalCourses": zod.number(),
+  "gpa": zod.number(),
+  "cgpa": zod.number()
 })
 
 

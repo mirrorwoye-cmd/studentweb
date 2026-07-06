@@ -14,4 +14,6 @@ export interface RiskAnalysis {
   avgAttendance: number;
   avgCaScore: number;
   totalCourses: number;
+  gpa: number;
+  cgpa: number;
 }

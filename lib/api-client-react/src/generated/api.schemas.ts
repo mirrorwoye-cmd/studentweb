@@ -71,6 +71,9 @@ export interface CourseUpload {
   caScore: number;
   examScore: number;
   attendance: number;
+  creditUnits: number;
+  grade: string;
+  gradePoint: number;
   riskLabel: string;
   createdAt: string;
 }
@@ -82,6 +85,7 @@ export interface CourseUploadInput {
   caScore: number;
   examScore: number;
   attendance: number;
+  creditUnits?: number;
 }
 
 export type RiskAnalysisStatusLevel = typeof RiskAnalysisStatusLevel[keyof typeof RiskAnalysisStatusLevel];
@@ -100,6 +104,8 @@ export interface RiskAnalysis {
   avgAttendance: number;
   avgCaScore: number;
   totalCourses: number;
+  gpa: number;
+  cgpa: number;
 }
 
 export interface AdminStats {

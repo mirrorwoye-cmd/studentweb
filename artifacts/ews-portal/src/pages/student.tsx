@@ -4,7 +4,7 @@ import {
   useGetStudentRisk,
 } from "@workspace/api-client-react";
 import { AppLayout } from "@/components/layout";
-import { AlertTriangle, ShieldCheck, AlertCircle, BookOpen, User } from "lucide-react";
+import { AlertTriangle, ShieldCheck, AlertCircle, BookOpen, User, TrendingUp } from "lucide-react";
 
 const RISK_CONFIG = {
   critical: {
@@ -26,6 +26,32 @@ const RISK_CONFIG = {
     label: "Stable Standing",
   },
 };
+
+function gradeColor(grade: string) {
+  if (grade === "A") return "text-emerald-600";
+  if (grade === "B") return "text-blue-600";
+  if (grade === "C") return "text-amber-600";
+  if (grade === "D") return "text-orange-500";
+  if (grade === "E") return "text-rose-500";
+  return "text-rose-700";
+}
+
+function gpaColor(gpa: number) {
+  if (gpa >= 4.5) return "text-emerald-600";
+  if (gpa >= 3.5) return "text-blue-600";
+  if (gpa >= 2.5) return "text-amber-600";
+  if (gpa >= 1.5) return "text-orange-500";
+  return "text-rose-600";
+}
+
+function gpaClass(gpa: number) {
+  if (gpa >= 4.5) return "First Class";
+  if (gpa >= 3.5) return "Second Class Upper";
+  if (gpa >= 2.5) return "Second Class Lower";
+  if (gpa >= 1.5) return "Third Class";
+  if (gpa > 0) return "Pass";
+  return "—";
+}
 
 export default function StudentDashboard() {
   const { data: profile, isLoading: profileLoading } = useGetStudentProfile();
@@ -97,21 +123,35 @@ export default function StudentDashboard() {
                   </span>
                 </div>
 
-                {/* Metrics */}
-                <div className="grid grid-cols-2 gap-4">
+                {/* Metrics grid */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div className="bg-slate-50 rounded-lg px-4 py-3">
                     <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Avg. Attendance</p>
                     <p className={`text-2xl font-bold ${risk.avgAttendance < 75 ? "text-rose-600" : "text-emerald-600"}`}>
                       {risk.avgAttendance.toFixed(1)}%
                     </p>
-                    <p className="text-xs text-slate-400 mt-0.5">NUC minimum: 75%</p>
+                    <p className="text-xs text-slate-400 mt-0.5">NUC min: 75%</p>
                   </div>
                   <div className="bg-slate-50 rounded-lg px-4 py-3">
                     <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Avg. CA Score</p>
                     <p className={`text-2xl font-bold ${risk.avgCaScore < 16 ? "text-rose-600" : "text-emerald-600"}`}>
                       {risk.avgCaScore.toFixed(1)}<span className="text-sm text-slate-400 font-normal">/40</span>
                     </p>
-                    <p className="text-xs text-slate-400 mt-0.5">Milestone: 40% (16/40)</p>
+                    <p className="text-xs text-slate-400 mt-0.5">Milestone: 16/40</p>
+                  </div>
+                  <div className="bg-slate-50 rounded-lg px-4 py-3">
+                    <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">GPA</p>
+                    <p className={`text-2xl font-bold ${gpaColor(risk.gpa)}`}>
+                      {risk.totalCourses > 0 ? risk.gpa.toFixed(2) : "—"}
+                    </p>
+                    <p className="text-xs text-slate-400 mt-0.5">5-point scale</p>
+                  </div>
+                  <div className="bg-slate-50 rounded-lg px-4 py-3">
+                    <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">CGPA</p>
+                    <p className={`text-2xl font-bold ${gpaColor(risk.cgpa)}`}>
+                      {risk.totalCourses > 0 ? risk.cgpa.toFixed(2) : "—"}
+                    </p>
+                    <p className="text-xs text-slate-400 mt-0.5">{risk.totalCourses > 0 ? gpaClass(risk.cgpa) : "No data"}</p>
                   </div>
                 </div>
 
@@ -139,6 +179,15 @@ export default function StudentDashboard() {
           <div className="flex items-center gap-2 mb-4">
             <BookOpen className="w-4 h-4 text-emerald-600" />
             <h3 className="font-bold text-slate-900 text-sm">Course Assessment Records</h3>
+            {risk && risk.totalCourses > 0 && (
+              <div className="ml-auto flex items-center gap-1.5">
+                <TrendingUp className="w-3.5 h-3.5 text-slate-400" />
+                <span className="text-xs text-slate-500">
+                  CGPA: <span className={`font-bold ${gpaColor(risk.cgpa)}`}>{risk.cgpa.toFixed(2)}</span>
+                  <span className="text-slate-400 ml-1">({gpaClass(risk.cgpa)})</span>
+                </span>
+              </div>
+            )}
           </div>
           {coursesLoading ? (
             <div className="space-y-2">
@@ -150,9 +199,12 @@ export default function StudentDashboard() {
                 <thead>
                   <tr className="text-left border-b border-slate-100">
                     <th className="pb-2 px-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">Course</th>
+                    <th className="pb-2 px-2 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">Units</th>
                     <th className="pb-2 px-2 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">CA /40</th>
                     <th className="pb-2 px-2 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">Exam /60</th>
                     <th className="pb-2 px-2 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">Total /100</th>
+                    <th className="pb-2 px-2 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">Grade</th>
+                    <th className="pb-2 px-2 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">Points</th>
                     <th className="pb-2 px-2 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">Attendance</th>
                   </tr>
                 </thead>
@@ -166,6 +218,9 @@ export default function StudentDashboard() {
                           <p className="text-slate-400 text-xs">{c.courseTitle}</p>
                         </td>
                         <td className="py-3 px-2 text-center">
+                          <span className="text-xs text-slate-600 font-medium">{c.creditUnits}</span>
+                        </td>
+                        <td className="py-3 px-2 text-center">
                           <span className={`font-semibold text-xs ${c.caScore < 16 ? "text-rose-600" : "text-slate-700"}`}>{c.caScore}</span>
                         </td>
                         <td className="py-3 px-2 text-center">
@@ -173,6 +228,12 @@ export default function StudentDashboard() {
                         </td>
                         <td className="py-3 px-2 text-center">
                           <span className={`font-semibold text-xs ${total < 40 ? "text-rose-600" : total >= 70 ? "text-emerald-600" : "text-amber-600"}`}>{total}</span>
+                        </td>
+                        <td className="py-3 px-2 text-center">
+                          <span className={`font-bold text-sm ${gradeColor(c.grade)}`}>{c.grade}</span>
+                        </td>
+                        <td className="py-3 px-2 text-center">
+                          <span className={`font-semibold text-xs ${gradeColor(c.grade)}`}>{c.gradePoint}</span>
                         </td>
                         <td className="py-3 px-2 text-center">
                           <span className={`font-semibold text-xs ${c.attendance < 75 ? "text-rose-600" : "text-emerald-600"}`}>{c.attendance}%</span>

@@ -13,6 +13,7 @@ export const courseUploadsTable = pgTable("course_uploads", {
   caScore: real("ca_score").notNull(),
   examScore: real("exam_score").notNull(),
   attendance: real("attendance").notNull(),
+  creditUnits: integer("credit_units").notNull().default(3),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

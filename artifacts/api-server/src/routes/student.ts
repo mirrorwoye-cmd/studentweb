@@ -2,7 +2,7 @@ import { Router } from "express";
 import { db, usersTable, studentsTable, courseUploadsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { logger } from "../lib/logger";
-import { runRiskAnalysis } from "../lib/riskEngine";
+import { runRiskAnalysis, getGrade } from "../lib/riskEngine";
 
 const router = Router();
 
@@ -58,19 +58,25 @@ router.get("/courses", async (req, res) => {
 
     const risk = runRiskAnalysis(uploads);
 
-    const result = uploads.map((u) => ({
-      id: u.id,
-      studentId: student.studentId,
-      studentName: student.name,
-      department: student.department,
-      courseCode: u.courseCode,
-      courseTitle: u.courseTitle,
-      caScore: u.caScore,
-      examScore: u.examScore,
-      attendance: u.attendance,
-      riskLabel: risk.status,
-      createdAt: u.createdAt,
-    }));
+    const result = uploads.map((u) => {
+      const { grade, gradePoint } = getGrade(u.caScore + u.examScore);
+      return {
+        id: u.id,
+        studentId: student.studentId,
+        studentName: student.name,
+        department: student.department,
+        courseCode: u.courseCode,
+        courseTitle: u.courseTitle,
+        caScore: u.caScore,
+        examScore: u.examScore,
+        attendance: u.attendance,
+        creditUnits: u.creditUnits,
+        grade,
+        gradePoint,
+        riskLabel: risk.status,
+        createdAt: u.createdAt,
+      };
+    });
 
     return res.json(result);
   } catch (err) {
@@ -87,7 +93,12 @@ router.get("/risk", async (req, res) => {
     }
 
     const uploads = await db
-      .select({ caScore: courseUploadsTable.caScore, attendance: courseUploadsTable.attendance })
+      .select({
+        caScore: courseUploadsTable.caScore,
+        examScore: courseUploadsTable.examScore,
+        attendance: courseUploadsTable.attendance,
+        creditUnits: courseUploadsTable.creditUnits,
+      })
       .from(courseUploadsTable)
       .where(eq(courseUploadsTable.studentDbId, student.id));
 

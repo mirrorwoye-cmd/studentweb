@@ -1,6 +1,8 @@
 export interface CourseRecord {
   caScore: number;
+  examScore: number;
   attendance: number;
+  creditUnits: number;
 }
 
 export interface RiskResult {
@@ -10,6 +12,29 @@ export interface RiskResult {
   avgAttendance: number;
   avgCaScore: number;
   totalCourses: number;
+  gpa: number;
+  cgpa: number;
+}
+
+export function getGrade(total: number): { grade: string; gradePoint: number } {
+  if (total >= 70) return { grade: "A", gradePoint: 5 };
+  if (total >= 60) return { grade: "B", gradePoint: 4 };
+  if (total >= 50) return { grade: "C", gradePoint: 3 };
+  if (total >= 45) return { grade: "D", gradePoint: 2 };
+  if (total >= 40) return { grade: "E", gradePoint: 1 };
+  return { grade: "F", gradePoint: 0 };
+}
+
+export function computeGPA(records: CourseRecord[]): number {
+  if (records.length === 0) return 0;
+  const totalWeightedPoints = records.reduce((sum, r) => {
+    const total = r.caScore + r.examScore;
+    const { gradePoint } = getGrade(total);
+    return sum + gradePoint * r.creditUnits;
+  }, 0);
+  const totalUnits = records.reduce((sum, r) => sum + r.creditUnits, 0);
+  if (totalUnits === 0) return 0;
+  return totalWeightedPoints / totalUnits;
 }
 
 export function runRiskAnalysis(records: CourseRecord[]): RiskResult {
@@ -21,6 +46,8 @@ export function runRiskAnalysis(records: CourseRecord[]): RiskResult {
       avgAttendance: 0,
       avgCaScore: 0,
       totalCourses: 0,
+      gpa: 0,
+      cgpa: 0,
     };
   }
 
@@ -28,6 +55,9 @@ export function runRiskAnalysis(records: CourseRecord[]): RiskResult {
     records.reduce((s, r) => s + r.attendance, 0) / records.length;
   const avgCaScore =
     records.reduce((s, r) => s + r.caScore, 0) / records.length;
+
+  const gpa = computeGPA(records);
+  const cgpa = gpa; // same pool — no semester split yet
 
   const flags: string[] = [];
 
@@ -64,5 +94,7 @@ export function runRiskAnalysis(records: CourseRecord[]): RiskResult {
     avgAttendance,
     avgCaScore,
     totalCourses: records.length,
+    gpa,
+    cgpa,
   };
 }

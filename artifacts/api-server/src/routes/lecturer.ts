@@ -2,7 +2,7 @@ import { Router } from "express";
 import { db, usersTable, studentsTable, courseUploadsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { logger } from "../lib/logger";
-import { runRiskAnalysis } from "../lib/riskEngine";
+import { runRiskAnalysis, getGrade } from "../lib/riskEngine";
 
 const router = Router();
 
@@ -49,6 +49,7 @@ router.get("/courses", async (req, res) => {
         caScore: courseUploadsTable.caScore,
         examScore: courseUploadsTable.examScore,
         attendance: courseUploadsTable.attendance,
+        creditUnits: courseUploadsTable.creditUnits,
         createdAt: courseUploadsTable.createdAt,
       })
       .from(courseUploadsTable)
@@ -56,12 +57,19 @@ router.get("/courses", async (req, res) => {
       .innerJoin(usersTable, eq(studentsTable.userId, usersTable.id));
 
     const allUploads = await db
-      .select({ caScore: courseUploadsTable.caScore, attendance: courseUploadsTable.attendance, studentDbId: courseUploadsTable.studentDbId })
+      .select({
+        caScore: courseUploadsTable.caScore,
+        examScore: courseUploadsTable.examScore,
+        attendance: courseUploadsTable.attendance,
+        creditUnits: courseUploadsTable.creditUnits,
+        studentDbId: courseUploadsTable.studentDbId,
+      })
       .from(courseUploadsTable);
 
     const result = uploads.map((u) => {
       const studentRecords = allUploads.filter((r) => r.studentDbId === u.studentDbId);
       const risk = runRiskAnalysis(studentRecords);
+      const { grade, gradePoint } = getGrade(u.caScore + u.examScore);
       return {
         id: u.id,
         studentId: u.studentId,
@@ -72,6 +80,9 @@ router.get("/courses", async (req, res) => {
         caScore: u.caScore,
         examScore: u.examScore,
         attendance: u.attendance,
+        creditUnits: u.creditUnits,
+        grade,
+        gradePoint,
         riskLabel: risk.status,
         createdAt: u.createdAt,
       };
@@ -85,9 +96,9 @@ router.get("/courses", async (req, res) => {
 });
 
 router.post("/courses", async (req, res) => {
-  const { studentId, courseCode, courseTitle, caScore, examScore, attendance } = req.body as {
+  const { studentId, courseCode, courseTitle, caScore, examScore, attendance, creditUnits } = req.body as {
     studentId: string; courseCode: string; courseTitle: string;
-    caScore: number; examScore: number; attendance: number;
+    caScore: number; examScore: number; attendance: number; creditUnits?: number;
   };
 
   if (!studentId || !courseCode || !courseTitle || caScore == null || examScore == null || attendance == null) {
@@ -115,15 +126,22 @@ router.post("/courses", async (req, res) => {
         caScore,
         examScore,
         attendance,
+        creditUnits: creditUnits ?? 3,
       })
       .returning();
 
     const allRecords = await db
-      .select({ caScore: courseUploadsTable.caScore, attendance: courseUploadsTable.attendance })
+      .select({
+        caScore: courseUploadsTable.caScore,
+        examScore: courseUploadsTable.examScore,
+        attendance: courseUploadsTable.attendance,
+        creditUnits: courseUploadsTable.creditUnits,
+      })
       .from(courseUploadsTable)
       .where(eq(courseUploadsTable.studentDbId, student.id));
 
     const risk = runRiskAnalysis(allRecords);
+    const { grade, gradePoint } = getGrade(upload.caScore + upload.examScore);
 
     return res.status(201).json({
       id: upload.id,
@@ -135,6 +153,9 @@ router.post("/courses", async (req, res) => {
       caScore: upload.caScore,
       examScore: upload.examScore,
       attendance: upload.attendance,
+      creditUnits: upload.creditUnits,
+      grade,
+      gradePoint,
       riskLabel: risk.status,
       createdAt: upload.createdAt,
     });

@@ -29,7 +29,7 @@ export default function LecturerDashboard() {
     },
   });
 
-  const [form, setForm] = useState({ studentId: "", courseCode: "", courseTitle: "", caScore: "", examScore: "", attendance: "" });
+  const [form, setForm] = useState({ studentId: "", courseCode: "", courseTitle: "", caScore: "", examScore: "", attendance: "", creditUnits: "3" });
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
 
@@ -44,6 +44,7 @@ export default function LecturerDashboard() {
         caScore: parseFloat(form.caScore),
         examScore: parseFloat(form.examScore),
         attendance: parseFloat(form.attendance),
+        creditUnits: parseInt(form.creditUnits) || 3,
       },
     }, {
       onError: (err: any) => setError(err?.data?.error ?? "Upload failed"),
@@ -82,7 +83,7 @@ export default function LecturerDashboard() {
                 <label className="text-xs font-semibold text-slate-600 mb-1 block">Course Title</label>
                 <input required value={form.courseTitle} onChange={e => f(e.target.value, "courseTitle")} placeholder="e.g. Data Structures" className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
               </div>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="text-xs font-semibold text-slate-600 mb-1 block">CA Score <span className="text-slate-400 font-normal">/40</span></label>
                   <input required type="number" min={0} max={40} step={0.1} value={form.caScore} onChange={e => f(e.target.value, "caScore")} placeholder="0–40" className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
@@ -92,8 +93,14 @@ export default function LecturerDashboard() {
                   <input required type="number" min={0} max={60} step={0.1} value={form.examScore} onChange={e => f(e.target.value, "examScore")} placeholder="0–60" className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 mb-1 block">Attend. <span className="text-slate-400 font-normal">%</span></label>
+                  <label className="text-xs font-semibold text-slate-600 mb-1 block">Attendance <span className="text-slate-400 font-normal">%</span></label>
                   <input required type="number" min={0} max={100} step={0.1} value={form.attendance} onChange={e => f(e.target.value, "attendance")} placeholder="0–100" className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-slate-600 mb-1 block">Credit Units</label>
+                  <select value={form.creditUnits} onChange={e => f(e.target.value, "creditUnits")} className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 bg-white">
+                    {[1,2,3,4,5,6].map(u => <option key={u} value={u}>{u} unit{u !== 1 ? "s" : ""}</option>)}
+                  </select>
                 </div>
               </div>
               <button type="submit" disabled={createUpload.isPending} className="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white font-semibold py-2 rounded-lg text-sm transition-all mt-1">
@@ -121,6 +128,7 @@ export default function LecturerDashboard() {
                       <th className="pb-2 px-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">Course</th>
                       <th className="pb-2 px-2 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">CA</th>
                       <th className="pb-2 px-2 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">Exam</th>
+                      <th className="pb-2 px-2 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">Grade</th>
                       <th className="pb-2 px-2 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">Attend.</th>
                       <th className="pb-2 px-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">Risk</th>
                     </tr>
@@ -141,6 +149,16 @@ export default function LecturerDashboard() {
                         </td>
                         <td className="py-2.5 px-2 text-center">
                           <span className="font-semibold text-xs text-slate-700">{u.examScore}</span>
+                        </td>
+                        <td className="py-2.5 px-2 text-center">
+                          <span className={`font-bold text-sm ${
+                            u.grade === "A" ? "text-emerald-600" :
+                            u.grade === "B" ? "text-blue-600" :
+                            u.grade === "C" ? "text-amber-600" :
+                            u.grade === "D" ? "text-orange-500" :
+                            u.grade === "E" ? "text-rose-500" : "text-rose-700"
+                          }`}>{u.grade}</span>
+                          <span className="text-slate-400 text-[10px] ml-0.5">({u.gradePoint})</span>
                         </td>
                         <td className="py-2.5 px-2 text-center">
                           <span className={`font-semibold text-xs ${u.attendance < 75 ? "text-rose-600" : "text-slate-700"}`}>{u.attendance}%</span>

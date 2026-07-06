@@ -13,4 +13,5 @@ export interface CourseUploadInput {
   caScore: number;
   examScore: number;
   attendance: number;
+  creditUnits?: number;
 }

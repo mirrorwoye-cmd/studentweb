@@ -339,7 +339,7 @@ components:
 
     CourseUpload:
       type: object
-      required: [id, studentId, studentName, department, courseCode, courseTitle, caScore, examScore, attendance, riskLabel, createdAt]
+      required: [id, studentId, studentName, department, courseCode, courseTitle, caScore, examScore, attendance, creditUnits, grade, gradePoint, riskLabel, createdAt]
       properties:
         id:
           type: integer
@@ -358,6 +358,12 @@ components:
         examScore:
           type: number
         attendance:
+          type: number
+        creditUnits:
+          type: integer
+        grade:
+          type: string
+        gradePoint:
           type: number
         riskLabel:
           type: string
@@ -381,10 +387,12 @@ components:
           type: number
         attendance:
           type: number
+        creditUnits:
+          type: integer
 
     RiskAnalysis:
       type: object
-      required: [status, statusLevel, flags, avgAttendance, avgCaScore, totalCourses]
+      required: [status, statusLevel, flags, avgAttendance, avgCaScore, totalCourses, gpa, cgpa]
       properties:
         status:
           type: string
@@ -401,6 +409,10 @@ components:
           type: number
         totalCourses:
           type: integer
+        gpa:
+          type: number
+        cgpa:
+          type: number
 
     AdminStats:
       type: object
