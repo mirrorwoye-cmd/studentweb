@@ -1,0 +1,343 @@
+Here is the upgraded codebase. It addresses your precise workflow requirements:
+
+   1. Persistent Dynamic Access Control: The Admin dynamically registers a lecturer. That lecturer can instantly log in using the newly created password and access the lecturer workspace. Unregistered emails are blocked.
+   2. True Data Addition Model: Lecturers can now fully add and register brand-new courses and input assessment data (such as Exam scores, CA Test scores, and Class Attendance metrics) for any student.
+   3. Instant Synchronized Student Reflection: Any course or score uploaded by a lecturer updates instantly and becomes visible on that specific student's personal dashboard portal.
+
+## The Unified Web System Code Block
+Copy this entire block of code, replace everything inside your Replit main.py file, and press the green Run button at the top:
+
+from flask import Flask, render_template_string, jsonify, request, redirect, url_for, session
+app = Flask(__name__)
+app.secret_key = "nuc_early_warning_system_secured_portal_key_2026"
+# =====================================================================# SYSTEM DATA TIERS (Simulated Persistent Framework Storage Structures)# =====================================================================USERS_DB = {
+    "admin@uni.edu.ng": {"name": "System Administrator", "role": "admin", "password": "password123"},
+    "adesina@uni.edu.ng": {"name": "Prof. O. Adesina", "role": "lecturer", "password": "password123"},
+    "student@uni.edu.ng": {"name": "Chidi Okafor", "role": "student", "password": "password123"}
+}
+STUDENT_PROFILES = {
+    "RUN/CMP/23/1004": {"name": "Chidi Okafor", "email": "student@uni.edu.ng", "level": "400 Level", "department": "Computer Science"},
+    "CU/ACC/24/0912": {"name": "Amina Bello", "email": "amina@uni.edu.ng", "level": "200 Level", "department": "Accounting"}
+}
+# Master Course & Exam Records Database StructureCOURSE_UPLOADS = [
+    {
+        "student_id": "RUN/CMP/23/1004",
+        "course_code": "CMP 401",
+        "course_title": "Algorithms & Complexity",
+        "ca_score": 14.0,       # Out of 40
+        "exam_score": 42.0,     # Out of 60
+        "attendance": 62.5      # Out of 100%
+    },
+    {
+        "student_id": "CU/ACC/24/0912",
+        "course_code": "ACC 211",
+        "course_title": "Introduction to Taxation",
+        "ca_score": 34.0,
+        "exam_score": 51.0,
+        "attendance": 92.0
+    }
+]
+# =====================================================================# EVALUATION CORE ENGINE: NUC REGULATORY ALGORITHM RUNNER# =====================================================================def run_early_warning_analysis(student_id):
+    """Calculates risk alerts based on strict National Universities Commission criteria."""
+    flags = []
+    records = [c for c in COURSE_UPLOADS if c["student_id"] == student_id]
+    
+    if not records:
+        return "✅ Stable Standing", "bg-emerald-50 text-emerald-700 border-emerald-200", ["No Course Uploads Found"]
+
+    # Calculate average across all uploaded courses
+    avg_attendance = sum(r["attendance"] for r in records) / len(records)
+    avg_ca = sum(r["ca_score"] for r in records) / len(records)
+    
+    if avg_attendance < 75.0:
+        flags.append(f"Attendance Default ({avg_attendance:.1f}% average is below NUC 75% limit)")
+    if avg_ca < 16.0:
+        flags.append(f"Deficient CA Warning ({avg_ca:.1f}/40 average is below 40% milestone passing pace)")
+
+    if len(flags) >= 2 or avg_attendance < 60.0:
+        return "🚨 Critical Risk", "bg-rose-50 text-rose-700 border-rose-200", flags
+    elif len(flags) == 1:
+        return "⚠️ Elevated Warning", "bg-amber-50 text-amber-700 border-amber-200", flags
+    else:
+        return "✅ Stable Standing", "bg-emerald-50 text-emerald-700 border-emerald-200", ["Satisfactory Progress Plan Active"]
+# =====================================================================# MONOLITHIC VISUAL SCHEMATIC ENGINE (Responsive Master Design Structure)# =====================================================================BASE_LAYOUT = """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Early Warning Portal</title>
+    <script src="https://tailwindcss.com"></script>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased h-screen flex flex-col justify-between">
+
+    <header class="h-16 bg-slate-900 text-white flex items-center justify-between px-6 shadow-md shadow-slate-900/10">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center font-bold text-white shadow">W</div>
+            <span class="font-bold text-base tracking-tight text-white">AcademicEWS Portal</span>
+        </div>
+        {% if session.get('user') %}
+        <div class="flex items-center gap-6">
+            <div class="text-right">
+                <span class="text-[10px] font-bold tracking-widest text-emerald-400 bg-slate-800 border border-slate-700 px-2 py-0.5 rounded uppercase">{{ session['user']['role'] }}</span>
+                <p class="text-xs font-semibold text-slate-200 mt-0.5">{{ session['user']['name'] }}</p>
+            </div>
+            <a href="/logout" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 transition-all">Sign Out</a>
+        </div>
+        {% endif %}
+    </header>
+
+    <main class="flex-1 overflow-y-auto p-6 max-w-7xl w-full mx-auto">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-3.5 text-center text-xs font-medium text-slate-400">
+        Academic Early Warning System (EWS) Framework Management Engine &copy; 2026.
+    </footer>
+</body>
+</html>"""
+# =====================================================================# SYSTEM GATEWAY ROUTERS (Route Controller Modules)# =====================================================================
+@app.route("/")def index():
+    if "user" not in session:
+        return redirect(url_for("login_view"))
+    
+    role = session["user"]["role"]
+    if role == "admin": return redirect(url_for("admin_dashboard"))
+    elif role == "lecturer": return redirect(url_for("lecturer_dashboard"))
+    elif role == "student": return redirect(url_for("student_dashboard"))
+    return redirect(url_for("login_view"))
+# --- PORTAL SECURITY SECURITY ACCESS CONTROL INTERFACE ---
+@app.route("/login", methods=["GET", "POST"])def login_view():
+    msg = None
+    if request.method == "POST":
+        email = request.form.get("email").strip().lower()
+        password = request.form.get("password").strip()
+        
+        if email in USERS_DB and USERS_DB[email]["password"] == password:
+            session["user"] = {
+                "email": email,
+                "name": USERS_DB[email]["name"],
+                "role": USERS_DB[email]["role"]
+            }
+            return redirect(url_for("index"))
+        msg = "Access Denied: Invalid Email Credentials or Password configuration matrix."
+
+    login_template = """
+    {% extends "base" %}
+    {% block content %}
+    <div class="max-w-md mx-auto mt-12 bg-white p-8 rounded-2xl border border-slate-200 shadow-sm">
+        <h3 class="text-xl font-bold text-slate-900 tracking-tight text-center">Institutional Verification Portal</h3>
+        <p class="text-xs text-slate-400 text-center mt-1 mb-6">Enter registered user access credentials below.</p>
+        
+        {% if msg %}
+        <div class="p-3 bg-rose-50 text-rose-700 text-xs font-semibold rounded-xl border border-rose-100 mb-4">{{ msg }}</div>
+        {% endif %}
+
+        <form method="POST" class="space-y-4">
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Email Address</label>
+                <input type="email" name="email" required placeholder="username@uni.edu.ng" class="w-full text-sm border p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+            </div>
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Account Password</label>
+                <input type="password" name="password" required placeholder="••••••••" class="w-full text-sm border p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+            </div>
+            <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3 rounded-xl transition-all shadow-md">Authenticate Portal Identity</button>
+        </form>
+    </div>
+    {% endblock %}
+    """
+    return render_template_string(BASE_LAYOUT + login_template, msg=msg)
+# --- WORKSPACE TIER 1: ADMINISTRATIVE DIRECTORY MANAGEMENT FRAMEWORK ---
+@app.route("/admin", methods=["GET", "POST"])def admin_dashboard():
+    if "user" not in session or session["user"]["role"] != "admin":
+        return redirect(url_for("login_view"))
+
+    if request.method == "POST":
+        name = request.form.get("name").strip()
+        email = request.form.get("email").strip().lower()
+        password = request.form.get("password").strip()
+        
+        # Inject dynamic credential rights into user verification storage map matrix
+        USERS_DB[email] = {
+            "name": name,
+            "role": "lecturer",
+            "password": password
+        }
+
+    # Fetch and filter lecturer accounts inside directory system maps
+    lecturer_accounts = [{"email": k, "name": v["name"]} for k, v in USERS_DB.items() if v["role"] == "lecturer"]
+
+    admin_template = """
+    {% extends "base" %}
+    {% block content %}
+    <div class="space-y-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <h2 class="text-lg font-bold text-slate-900">Registrar Control Console Workspace</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Primary Administrative Permission level: Register Lecturers and assign system passwords.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm h-fit">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 border-b pb-3 mb-4">Provision Faculty Lecturer Account</h3>
+                <form method="POST" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Lecturer Full Name</label>
+
+
+
+
+
+
+
+Authorize Lecturer Portal Access
+
+
+
+Registered Faculty Access Records
+
+
+
+{% endblock %}
+"""
+return render_template_string(BASE_LAYOUT + admin_template, lecturers=lecturer_accounts)
+## --- WORKSPACE TIER 2: LECTURER PERFORMANCE SCORE CARD UPLOADER CORE ---
+@app.route("/lecturer", methods=["GET", "POST"])
+def lecturer_dashboard():
+if "user" not in session or session["user"]["role"] != "lecturer":
+return redirect(url_for("login_view"))
+if request.method == "POST":
+student_id = request.form.get("student_id")
+code = request.form.get("course_code").strip().upper()
+title = request.form.get("course_title").strip()
+ca = float(request.form.get("ca_score"))
+exam = float(request.form.get("exam_score"))
+att = float(request.form.get("attendance"))
+# Dynamic Appending Engine Task execution array maps
+COURSE_UPLOADS.append({
+"student_id": student_id, "course_code": code, "course_title": title,
+"ca_score": ca, "exam_score": exam, "attendance": att
+})
+# Prepare rendered collection arrays for display visualization lists
+render_collection = []
+for upload in COURSE_UPLOADS:
+student_meta = STUDENT_PROFILES.get(upload["student_id"], {"name": "Unknown", "department": "N/A"})
+risk_text, badge_style, _ = run_early_warning_analysis(upload["student_id"])
+render_collection.append({
+**upload,
+"student_name": student_meta["name"],
+"dept": student_meta["department"],
+"risk_label": risk_text,
+"badge": badge_style
+})
+lecturer_template = """
+{% extends "base" %}
+{% block content %}
+
+
+Faculty Academic Assessment Uploader Terminal
+Upload new course codes, test results, and final exam records directly to the synchronization matrix ledger.
+
+
+Course Upload Protocol
+
+
+{% for id, meta in students.items() %}
+{{ meta.name }} ({{ id }})
+{% endfor %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Upload Records to Dashboard
+
+
+
+
+{% endblock %}
+"""
+return render_template_string(BASE_LAYOUT + lecturer_template, students=STUDENT_PROFILES, logs=render_collection)
+## --- WORKSPACE TIER 3: SYNCHRONIZED PERSONAL STUDENT STATUS VIEW DISCOVERY HUB ---
+@app.route("/student")
+def student_dashboard():
+if "user" not in session or session["user"]["role"] != "student":
+return redirect(url_for("login_view"))
+# Extract matching profiles from core database collections matching login token session indices
+user_email = session["user"]["email"]
+tgt_id, profile = next(((k, v) for k, v in STUDENT_PROFILES.items() if v["email"] == user_email), (None, None))
+# Isolate relevant course row inputs belonging explicitly to the student
+personal_uploads = [c for c in COURSE_UPLOADS if c["student_id"] == tgt_id]
+risk_label, badge_style, detected_flags = run_early_warning_analysis(tgt_id)
+student_template = """
+{% extends "base" %}
+{% block content %}
+
+
+
+{{ profile.department }} • {{ profile.level }}
+{{ profile.name }} ({{ student_id }})
+
+{{ status }}
+{% if status != "✅ Stable Standing" %}
+
+Identified Early Intervention Triggers:
+
+{% for flag in flags %}
+{{ flag }} — Actionable administrative remediation required. See Faculty Advisor.
+{% endfor %}
+
+
+{% endif %}
+
+
+Synchronized Uploaded Academic Transcripts
+
+
+{% endblock %}
+"""
+return render_template_string(BASE_LAYOUT + student_template, profile=profile, student_id=tgt_id, uploads=personal_uploads, status=risk_label, badge_class=badge_style, flags=detected_flags)
+@app.route("/logout")
+def logout():
+session.clear()
+return redirect(url_for("login_view"))
+if name == "main":
+app.run(host="0.0.0.0", port=8080)
+
+
+***
+
+### 🛠️ Execution & Interaction Steps
+
+Paste this into your Replit `main.py` file, click **Run**, and test the scenario workflow step-by-step:
+
+1. **Step 1: Admin Registration** 
+   * Log in as the administrator using the email `admin@uni.edu.ng` and password `password123`.
+   * Fill out the creation form to register a new lecturer (e.g., Name: `Dr. Ibrahim`, Email: `ibrahim@uni.edu.ng`, Password: `securepass`). Click Submit.
+   * Click **Sign Out** in the top right corner.
+
+2. **Step 2: Lecturer Score Upload**
+   * Log in using the newly created credentials (`ibrahim@uni.edu.ng` with password `securepass`). The database authenticates the new account successfully.
+   * In the target student dropdown, select **Chidi Okafor**. Input a new course (e.g., Code: `CMP 403`, Title: `Cybersecurity`, CA Score: `12`, Exam Score: `38`, Attendance: `61%`).
+   * Click **Upload Records**. The entry saves to the database immediately. Click **Sign Out**.
+
+3. **Step 3: Synchronized Student Inspection**
+   * Log in as the student using the email `student@uni.edu.ng` and password `password123`.
+   * You will instantly see the new course (`CMP 403`) appear on Chidi Okafor's student statement page. The system flags the low CA and attendance average scores, moving his status to **🚨 Critical Risk**.
+
+Let me know if this implementation maps perfectly to your project specifications. Do you want to add **visual evaluation breakdown charts** next, or begin building out the **MySQL database structure scripts** for the thesis report?
+
+

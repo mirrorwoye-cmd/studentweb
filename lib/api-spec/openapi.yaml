@@ -3,20 +3,28 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Academic Early Warning System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: admin
+    description: Admin operations
+  - name: lecturer
+    description: Lecturer operations
+  - name: student
+    description: Student operations
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +32,217 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout current session
+      responses:
+        "200":
+          description: Logged out
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current authenticated user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Not authenticated
+
+  /admin/lecturers:
+    get:
+      operationId: listLecturers
+      tags: [admin]
+      summary: List all registered lecturers
+      responses:
+        "200":
+          description: List of lecturers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Lecturer"
+    post:
+      operationId: createLecturer
+      tags: [admin]
+      summary: Register a new lecturer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LecturerInput"
+      responses:
+        "201":
+          description: Lecturer created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lecturer"
+
+  /admin/students:
+    get:
+      operationId: listStudents
+      tags: [admin]
+      summary: List all students
+      responses:
+        "200":
+          description: List of students
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Student"
+    post:
+      operationId: createStudent
+      tags: [admin]
+      summary: Register a new student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentInput"
+      responses:
+        "201":
+          description: Student created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Get system-wide statistics
+      responses:
+        "200":
+          description: Admin dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  /lecturer/courses:
+    get:
+      operationId: listCourseUploads
+      tags: [lecturer]
+      summary: List all course uploads made by this lecturer
+      responses:
+        "200":
+          description: List of course uploads
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CourseUpload"
+    post:
+      operationId: createCourseUpload
+      tags: [lecturer]
+      summary: Upload course scores for a student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CourseUploadInput"
+      responses:
+        "201":
+          description: Course upload created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CourseUpload"
+
+  /lecturer/students:
+    get:
+      operationId: listStudentsForLecturer
+      tags: [lecturer]
+      summary: List all students available for score upload
+      responses:
+        "200":
+          description: List of students
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Student"
+
+  /student/profile:
+    get:
+      operationId: getStudentProfile
+      tags: [student]
+      summary: Get the logged-in student's profile
+      responses:
+        "200":
+          description: Student profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+
+  /student/courses:
+    get:
+      operationId: getStudentCourses
+      tags: [student]
+      summary: Get all course uploads for the logged-in student
+      responses:
+        "200":
+          description: Student course records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CourseUpload"
+
+  /student/risk:
+    get:
+      operationId: getStudentRisk
+      tags: [student]
+      summary: Get NUC early warning risk analysis for the logged-in student
+      responses:
+        "200":
+          description: Risk analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RiskAnalysis"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +253,168 @@ components:
       required:
         - status
 
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    AuthUser:
+      type: object
+      required: [id, email, name, role]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [admin, lecturer, student]
+
+    Lecturer:
+      type: object
+      required: [id, email, name, createdAt]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    LecturerInput:
+      type: object
+      required: [email, name, password]
+      properties:
+        email:
+          type: string
+          format: email
+        name:
+          type: string
+        password:
+          type: string
+
+    Student:
+      type: object
+      required: [id, studentId, name, email, level, department]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        level:
+          type: string
+        department:
+          type: string
+
+    StudentInput:
+      type: object
+      required: [studentId, name, email, password, level, department]
+      properties:
+        studentId:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        level:
+          type: string
+        department:
+          type: string
+
+    CourseUpload:
+      type: object
+      required: [id, studentId, studentName, department, courseCode, courseTitle, caScore, examScore, attendance, riskLabel, createdAt]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: string
+        studentName:
+          type: string
+        department:
+          type: string
+        courseCode:
+          type: string
+        courseTitle:
+          type: string
+        caScore:
+          type: number
+        examScore:
+          type: number
+        attendance:
+          type: number
+        riskLabel:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    CourseUploadInput:
+      type: object
+      required: [studentId, courseCode, courseTitle, caScore, examScore, attendance]
+      properties:
+        studentId:
+          type: string
+        courseCode:
+          type: string
+        courseTitle:
+          type: string
+        caScore:
+          type: number
+        examScore:
+          type: number
+        attendance:
+          type: number
+
+    RiskAnalysis:
+      type: object
+      required: [status, statusLevel, flags, avgAttendance, avgCaScore, totalCourses]
+      properties:
+        status:
+          type: string
+        statusLevel:
+          type: string
+          enum: [stable, warning, critical]
+        flags:
+          type: array
+          items:
+            type: string
+        avgAttendance:
+          type: number
+        avgCaScore:
+          type: number
+        totalCourses:
+          type: integer
+
+    AdminStats:
+      type: object
+      required: [totalLecturers, totalStudents, totalCourseUploads, criticalCount, warningCount, stableCount]
+      properties:
+        totalLecturers:
+          type: integer
+        totalStudents:
+          type: integer
+        totalCourseUploads:
+          type: integer
+        criticalCount:
+          type: integer
+        warningCount:
+          type: integer
+        stableCount:
+          type: integer
