@@ -3,6 +3,17 @@ export interface CourseRecord {
   examScore: number;
   attendance: number;
   creditUnits: number;
+  semester: string;
+  academicSession: string;
+}
+
+export interface SemesterGPA {
+  academicSession: string;
+  semester: string;
+  gpa: number;
+  totalCreditUnits: number;
+  earnedCreditUnits: number;
+  courseCount: number;
 }
 
 export interface RiskResult {
@@ -14,6 +25,7 @@ export interface RiskResult {
   totalCourses: number;
   gpa: number;
   cgpa: number;
+  semesterBreakdown: SemesterGPA[];
 }
 
 export function getGrade(total: number): { grade: string; gradePoint: number } {
@@ -37,6 +49,17 @@ export function computeGPA(records: CourseRecord[]): number {
   return totalWeightedPoints / totalUnits;
 }
 
+function semesterKey(r: CourseRecord) {
+  return `${r.academicSession}||${r.semester}`;
+}
+
+function semesterSortKey(s: SemesterGPA) {
+  // Sort by session year first, then by semester name (First < Second)
+  const year = parseInt(s.academicSession.split("/")[0]) || 0;
+  const semOrder = s.semester === "First" ? 0 : 1;
+  return year * 10 + semOrder;
+}
+
 export function runRiskAnalysis(records: CourseRecord[]): RiskResult {
   if (records.length === 0) {
     return {
@@ -48,6 +71,7 @@ export function runRiskAnalysis(records: CourseRecord[]): RiskResult {
       totalCourses: 0,
       gpa: 0,
       cgpa: 0,
+      semesterBreakdown: [],
     };
   }
 
@@ -56,8 +80,43 @@ export function runRiskAnalysis(records: CourseRecord[]): RiskResult {
   const avgCaScore =
     records.reduce((s, r) => s + r.caScore, 0) / records.length;
 
-  const gpa = computeGPA(records);
-  const cgpa = gpa; // same pool — no semester split yet
+  // CGPA across all courses
+  const cgpa = computeGPA(records);
+
+  // Per-semester GPA breakdown
+  const semesterMap = new Map<string, CourseRecord[]>();
+  for (const r of records) {
+    const key = semesterKey(r);
+    if (!semesterMap.has(key)) semesterMap.set(key, []);
+    semesterMap.get(key)!.push(r);
+  }
+
+  const semesterBreakdown: SemesterGPA[] = [];
+  for (const [key, semRecords] of semesterMap) {
+    const [academicSession, semester] = key.split("||");
+    const gpa = computeGPA(semRecords);
+    const totalCreditUnits = semRecords.reduce((s, r) => s + r.creditUnits, 0);
+    const earnedCreditUnits = semRecords.reduce((s, r) => {
+      const { gradePoint } = getGrade(r.caScore + r.examScore);
+      return s + (gradePoint > 0 ? r.creditUnits : 0);
+    }, 0);
+    semesterBreakdown.push({
+      academicSession,
+      semester,
+      gpa,
+      totalCreditUnits,
+      earnedCreditUnits,
+      courseCount: semRecords.length,
+    });
+  }
+
+  semesterBreakdown.sort((a, b) => semesterSortKey(a) - semesterSortKey(b));
+
+  // Current semester GPA = most recent semester
+  const currentSemGPA =
+    semesterBreakdown.length > 0
+      ? semesterBreakdown[semesterBreakdown.length - 1].gpa
+      : 0;
 
   const flags: string[] = [];
 
@@ -94,7 +153,8 @@ export function runRiskAnalysis(records: CourseRecord[]): RiskResult {
     avgAttendance,
     avgCaScore,
     totalCourses: records.length,
-    gpa,
+    gpa: currentSemGPA,
     cgpa,
+    semesterBreakdown,
   };
 }

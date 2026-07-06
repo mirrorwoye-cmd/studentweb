@@ -50,6 +50,8 @@ router.get("/courses", async (req, res) => {
         examScore: courseUploadsTable.examScore,
         attendance: courseUploadsTable.attendance,
         creditUnits: courseUploadsTable.creditUnits,
+        semester: courseUploadsTable.semester,
+        academicSession: courseUploadsTable.academicSession,
         createdAt: courseUploadsTable.createdAt,
       })
       .from(courseUploadsTable)
@@ -62,6 +64,8 @@ router.get("/courses", async (req, res) => {
         examScore: courseUploadsTable.examScore,
         attendance: courseUploadsTable.attendance,
         creditUnits: courseUploadsTable.creditUnits,
+        semester: courseUploadsTable.semester,
+        academicSession: courseUploadsTable.academicSession,
         studentDbId: courseUploadsTable.studentDbId,
       })
       .from(courseUploadsTable);
@@ -81,6 +85,8 @@ router.get("/courses", async (req, res) => {
         examScore: u.examScore,
         attendance: u.attendance,
         creditUnits: u.creditUnits,
+        semester: u.semester,
+        academicSession: u.academicSession,
         grade,
         gradePoint,
         riskLabel: risk.status,
@@ -96,9 +102,10 @@ router.get("/courses", async (req, res) => {
 });
 
 router.post("/courses", async (req, res) => {
-  const { studentId, courseCode, courseTitle, caScore, examScore, attendance, creditUnits } = req.body as {
+  const { studentId, courseCode, courseTitle, caScore, examScore, attendance, creditUnits, semester, academicSession } = req.body as {
     studentId: string; courseCode: string; courseTitle: string;
-    caScore: number; examScore: number; attendance: number; creditUnits?: number;
+    caScore: number; examScore: number; attendance: number;
+    creditUnits?: number; semester?: string; academicSession?: string;
   };
 
   if (!studentId || !courseCode || !courseTitle || caScore == null || examScore == null || attendance == null) {
@@ -127,6 +134,8 @@ router.post("/courses", async (req, res) => {
         examScore,
         attendance,
         creditUnits: creditUnits ?? 3,
+        semester: semester ?? "First",
+        academicSession: academicSession ?? "2024/2025",
       })
       .returning();
 
@@ -136,6 +145,8 @@ router.post("/courses", async (req, res) => {
         examScore: courseUploadsTable.examScore,
         attendance: courseUploadsTable.attendance,
         creditUnits: courseUploadsTable.creditUnits,
+        semester: courseUploadsTable.semester,
+        academicSession: courseUploadsTable.academicSession,
       })
       .from(courseUploadsTable)
       .where(eq(courseUploadsTable.studentDbId, student.id));
@@ -154,6 +165,8 @@ router.post("/courses", async (req, res) => {
       examScore: upload.examScore,
       attendance: upload.attendance,
       creditUnits: upload.creditUnits,
+      semester: upload.semester,
+      academicSession: upload.academicSession,
       grade,
       gradePoint,
       riskLabel: risk.status,

@@ -61,6 +61,14 @@ export interface StudentInput {
   department: string;
 }
 
+export type CourseUploadSemester = typeof CourseUploadSemester[keyof typeof CourseUploadSemester];
+
+
+export const CourseUploadSemester = {
+  First: 'First',
+  Second: 'Second',
+} as const;
+
 export interface CourseUpload {
   id: number;
   studentId: string;
@@ -72,11 +80,21 @@ export interface CourseUpload {
   examScore: number;
   attendance: number;
   creditUnits: number;
+  semester: CourseUploadSemester;
+  academicSession: string;
   grade: string;
   gradePoint: number;
   riskLabel: string;
   createdAt: string;
 }
+
+export type CourseUploadInputSemester = typeof CourseUploadInputSemester[keyof typeof CourseUploadInputSemester];
+
+
+export const CourseUploadInputSemester = {
+  First: 'First',
+  Second: 'Second',
+} as const;
 
 export interface CourseUploadInput {
   studentId: string;
@@ -86,6 +104,17 @@ export interface CourseUploadInput {
   examScore: number;
   attendance: number;
   creditUnits?: number;
+  semester?: CourseUploadInputSemester;
+  academicSession?: string;
+}
+
+export interface SemesterGPA {
+  academicSession: string;
+  semester: string;
+  gpa: number;
+  totalCreditUnits: number;
+  earnedCreditUnits: number;
+  courseCount: number;
 }
 
 export type RiskAnalysisStatusLevel = typeof RiskAnalysisStatusLevel[keyof typeof RiskAnalysisStatusLevel];
@@ -106,6 +135,7 @@ export interface RiskAnalysis {
   totalCourses: number;
   gpa: number;
   cgpa: number;
+  semesterBreakdown: SemesterGPA[];
 }
 
 export interface AdminStats {

@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { RiskAnalysisStatusLevel } from './riskAnalysisStatusLevel';
+import type { SemesterGPA } from './semesterGPA';
 
 export interface RiskAnalysis {
   status: string;
@@ -16,4 +17,5 @@ export interface RiskAnalysis {
   totalCourses: number;
   gpa: number;
   cgpa: number;
+  semesterBreakdown: SemesterGPA[];
 }

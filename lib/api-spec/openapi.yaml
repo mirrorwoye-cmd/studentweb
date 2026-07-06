@@ -339,7 +339,7 @@ components:
 
     CourseUpload:
       type: object
-      required: [id, studentId, studentName, department, courseCode, courseTitle, caScore, examScore, attendance, creditUnits, grade, gradePoint, riskLabel, createdAt]
+      required: [id, studentId, studentName, department, courseCode, courseTitle, caScore, examScore, attendance, creditUnits, semester, academicSession, grade, gradePoint, riskLabel, createdAt]
       properties:
         id:
           type: integer
@@ -361,6 +361,11 @@ components:
           type: number
         creditUnits:
           type: integer
+        semester:
+          type: string
+          enum: [First, Second]
+        academicSession:
+          type: string
         grade:
           type: string
         gradePoint:
@@ -389,10 +394,32 @@ components:
           type: number
         creditUnits:
           type: integer
+        semester:
+          type: string
+          enum: [First, Second]
+        academicSession:
+          type: string
+
+    SemesterGPA:
+      type: object
+      required: [academicSession, semester, gpa, totalCreditUnits, earnedCreditUnits, courseCount]
+      properties:
+        academicSession:
+          type: string
+        semester:
+          type: string
+        gpa:
+          type: number
+        totalCreditUnits:
+          type: integer
+        earnedCreditUnits:
+          type: integer
+        courseCount:
+          type: integer
 
     RiskAnalysis:
       type: object
-      required: [status, statusLevel, flags, avgAttendance, avgCaScore, totalCourses, gpa, cgpa]
+      required: [status, statusLevel, flags, avgAttendance, avgCaScore, totalCourses, gpa, cgpa, semesterBreakdown]
       properties:
         status:
           type: string
@@ -413,6 +440,10 @@ components:
           type: number
         cgpa:
           type: number
+        semesterBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/SemesterGPA"
 
     AdminStats:
       type: object

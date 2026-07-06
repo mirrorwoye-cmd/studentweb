@@ -71,6 +71,8 @@ router.get("/courses", async (req, res) => {
         examScore: u.examScore,
         attendance: u.attendance,
         creditUnits: u.creditUnits,
+        semester: u.semester,
+        academicSession: u.academicSession,
         grade,
         gradePoint,
         riskLabel: risk.status,
@@ -98,6 +100,8 @@ router.get("/risk", async (req, res) => {
         examScore: courseUploadsTable.examScore,
         attendance: courseUploadsTable.attendance,
         creditUnits: courseUploadsTable.creditUnits,
+        semester: courseUploadsTable.semester,
+        academicSession: courseUploadsTable.academicSession,
       })
       .from(courseUploadsTable)
       .where(eq(courseUploadsTable.studentDbId, student.id));

@@ -5,6 +5,7 @@
  * Academic Early Warning System API
  * OpenAPI spec version: 0.1.0
  */
+import type { CourseUploadSemester } from './courseUploadSemester';
 
 export interface CourseUpload {
   id: number;
@@ -17,6 +18,8 @@ export interface CourseUpload {
   examScore: number;
   attendance: number;
   creditUnits: number;
+  semester: CourseUploadSemester;
+  academicSession: string;
   grade: string;
   gradePoint: number;
   riskLabel: string;

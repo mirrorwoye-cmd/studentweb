@@ -14,6 +14,8 @@ const RISK_STYLES: Record<string, string> = {
   "Stable Standing": "bg-emerald-50 text-emerald-700 border border-emerald-200",
 };
 
+const SESSIONS = ["2022/2023", "2023/2024", "2024/2025", "2025/2026"];
+
 export default function LecturerDashboard() {
   const qc = useQueryClient();
   const { data: uploads, isLoading } = useListCourseUploads();
@@ -22,14 +24,18 @@ export default function LecturerDashboard() {
     mutation: {
       onSuccess: () => {
         qc.invalidateQueries({ queryKey: getListCourseUploadsQueryKey() });
-        setForm({ studentId: "", courseCode: "", courseTitle: "", caScore: "", examScore: "", attendance: "" });
+        setForm({ studentId: "", courseCode: "", courseTitle: "", caScore: "", examScore: "", attendance: "", creditUnits: "3", semester: "First", academicSession: "2024/2025" });
         setSuccess(true);
         setTimeout(() => setSuccess(false), 3000);
       },
     },
   });
 
-  const [form, setForm] = useState({ studentId: "", courseCode: "", courseTitle: "", caScore: "", examScore: "", attendance: "", creditUnits: "3" });
+  const [form, setForm] = useState({
+    studentId: "", courseCode: "", courseTitle: "",
+    caScore: "", examScore: "", attendance: "",
+    creditUnits: "3", semester: "First", academicSession: "2024/2025",
+  });
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
 
@@ -45,6 +51,8 @@ export default function LecturerDashboard() {
         examScore: parseFloat(form.examScore),
         attendance: parseFloat(form.attendance),
         creditUnits: parseInt(form.creditUnits) || 3,
+        semester: form.semester as "First" | "Second",
+        academicSession: form.academicSession,
       },
     }, {
       onError: (err: any) => setError(err?.data?.error ?? "Upload failed"),
@@ -52,6 +60,9 @@ export default function LecturerDashboard() {
   };
 
   const f = (v: string, key: string) => setForm(p => ({ ...p, [key]: v }));
+
+  const inputCls = "w-full text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 bg-white";
+  const labelCls = "text-xs font-semibold text-slate-600 mb-1 block";
 
   return (
     <AppLayout>
@@ -67,38 +78,56 @@ export default function LecturerDashboard() {
             {error && <div className="mb-3 px-3 py-2 bg-rose-50 border border-rose-200 rounded-lg text-xs text-rose-700 font-medium">{error}</div>}
             <form onSubmit={handleSubmit} className="space-y-3">
               <div>
-                <label className="text-xs font-semibold text-slate-600 mb-1 block">Student</label>
-                <select required value={form.studentId} onChange={e => f(e.target.value, "studentId")} className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 bg-white">
+                <label className={labelCls}>Student</label>
+                <select required value={form.studentId} onChange={e => f(e.target.value, "studentId")} className={inputCls}>
                   <option value="">Select student...</option>
                   {students?.map(s => (
                     <option key={s.id} value={s.studentId}>{s.name} ({s.studentId})</option>
                   ))}
                 </select>
               </div>
+
+              {/* Academic session + semester */}
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className={labelCls}>Session</label>
+                  <select value={form.academicSession} onChange={e => f(e.target.value, "academicSession")} className={inputCls}>
+                    {SESSIONS.map(s => <option key={s} value={s}>{s}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className={labelCls}>Semester</label>
+                  <select value={form.semester} onChange={e => f(e.target.value, "semester")} className={inputCls}>
+                    <option value="First">First</option>
+                    <option value="Second">Second</option>
+                  </select>
+                </div>
+              </div>
+
               <div>
-                <label className="text-xs font-semibold text-slate-600 mb-1 block">Course Code</label>
-                <input required value={form.courseCode} onChange={e => f(e.target.value, "courseCode")} placeholder="e.g. CMP 401" className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+                <label className={labelCls}>Course Code</label>
+                <input required value={form.courseCode} onChange={e => f(e.target.value, "courseCode")} placeholder="e.g. CMP 401" className={inputCls} />
               </div>
               <div>
-                <label className="text-xs font-semibold text-slate-600 mb-1 block">Course Title</label>
-                <input required value={form.courseTitle} onChange={e => f(e.target.value, "courseTitle")} placeholder="e.g. Data Structures" className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+                <label className={labelCls}>Course Title</label>
+                <input required value={form.courseTitle} onChange={e => f(e.target.value, "courseTitle")} placeholder="e.g. Data Structures" className={inputCls} />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 mb-1 block">CA Score <span className="text-slate-400 font-normal">/40</span></label>
-                  <input required type="number" min={0} max={40} step={0.1} value={form.caScore} onChange={e => f(e.target.value, "caScore")} placeholder="0–40" className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+                  <label className={labelCls}>CA Score <span className="text-slate-400 font-normal">/40</span></label>
+                  <input required type="number" min={0} max={40} step={0.1} value={form.caScore} onChange={e => f(e.target.value, "caScore")} placeholder="0–40" className={inputCls} />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 mb-1 block">Exam <span className="text-slate-400 font-normal">/60</span></label>
-                  <input required type="number" min={0} max={60} step={0.1} value={form.examScore} onChange={e => f(e.target.value, "examScore")} placeholder="0–60" className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+                  <label className={labelCls}>Exam <span className="text-slate-400 font-normal">/60</span></label>
+                  <input required type="number" min={0} max={60} step={0.1} value={form.examScore} onChange={e => f(e.target.value, "examScore")} placeholder="0–60" className={inputCls} />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 mb-1 block">Attendance <span className="text-slate-400 font-normal">%</span></label>
-                  <input required type="number" min={0} max={100} step={0.1} value={form.attendance} onChange={e => f(e.target.value, "attendance")} placeholder="0–100" className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+                  <label className={labelCls}>Attendance <span className="text-slate-400 font-normal">%</span></label>
+                  <input required type="number" min={0} max={100} step={0.1} value={form.attendance} onChange={e => f(e.target.value, "attendance")} placeholder="0–100" className={inputCls} />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 mb-1 block">Credit Units</label>
-                  <select value={form.creditUnits} onChange={e => f(e.target.value, "creditUnits")} className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 bg-white">
+                  <label className={labelCls}>Credit Units</label>
+                  <select value={form.creditUnits} onChange={e => f(e.target.value, "creditUnits")} className={inputCls}>
                     {[1,2,3,4,5,6].map(u => <option key={u} value={u}>{u} unit{u !== 1 ? "s" : ""}</option>)}
                   </select>
                 </div>
@@ -126,6 +155,7 @@ export default function LecturerDashboard() {
                     <tr className="text-left border-b border-slate-100">
                       <th className="pb-2 px-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">Student</th>
                       <th className="pb-2 px-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">Course</th>
+                      <th className="pb-2 px-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">Session / Sem</th>
                       <th className="pb-2 px-2 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">CA</th>
                       <th className="pb-2 px-2 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">Exam</th>
                       <th className="pb-2 px-2 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">Grade</th>
@@ -143,6 +173,10 @@ export default function LecturerDashboard() {
                         <td className="py-2.5 px-2">
                           <p className="font-semibold text-slate-800 text-xs">{u.courseCode}</p>
                           <p className="text-slate-400 text-xs">{u.courseTitle}</p>
+                        </td>
+                        <td className="py-2.5 px-2">
+                          <p className="text-xs text-slate-700 font-medium">{u.academicSession}</p>
+                          <p className="text-xs text-slate-400">{u.semester} Sem.</p>
                         </td>
                         <td className="py-2.5 px-2 text-center">
                           <span className={`font-semibold text-xs ${u.caScore < 16 ? "text-rose-600" : "text-slate-700"}`}>{u.caScore}</span>

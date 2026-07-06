@@ -14,6 +14,8 @@ export const courseUploadsTable = pgTable("course_uploads", {
   examScore: real("exam_score").notNull(),
   attendance: real("attendance").notNull(),
   creditUnits: integer("credit_units").notNull().default(3),
+  semester: text("semester").notNull().default("First"),
+  academicSession: text("academic_session").notNull().default("2024/2025"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
